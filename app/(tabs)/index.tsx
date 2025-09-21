@@ -1,4 +1,7 @@
 import Counter from "@/components/counter";
+import CounterConfigModal, {
+  CounterConfig,
+} from "@/components/counter-config-modal";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -18,6 +21,13 @@ interface CounterData {
   title: string;
   count: number;
   backgroundColor: string;
+  step: number;
+  hasGoal: boolean;
+  goal?: number;
+  hasReset: boolean;
+  resetValue?: number;
+  resetFrequency: "never" | "daily" | "weekly" | "monthly";
+  lastResetDate?: Date;
 }
 
 const COUNTER_COLORS = [
@@ -34,59 +44,83 @@ const COUNTER_COLORS = [
 export default function CountersScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? "light"];
+  const [showConfigModal, setShowConfigModal] = useState(false);
 
   const [counters, setCounters] = useState<CounterData[]>([
-    { id: "1", title: "Water", count: 0, backgroundColor: COUNTER_COLORS[0] },
+    {
+      id: "1",
+      title: "Water",
+      count: 0,
+      backgroundColor: COUNTER_COLORS[0],
+      step: 1,
+      hasGoal: false,
+      hasReset: false,
+      resetFrequency: "never",
+    },
     {
       id: "2",
       title: "Caprisun",
       count: 0,
       backgroundColor: COUNTER_COLORS[1],
+      step: 1,
+      hasGoal: false,
+      hasReset: false,
+      resetFrequency: "never",
     },
-    { id: "3", title: "Chips", count: 0, backgroundColor: COUNTER_COLORS[2] },
+    {
+      id: "3",
+      title: "Chips",
+      count: 0,
+      backgroundColor: COUNTER_COLORS[2],
+      step: 1,
+      hasGoal: false,
+      hasReset: false,
+      resetFrequency: "never",
+    },
   ]);
 
-  const addNewCounter = () => {
-    const counterNames = [
-      "Coffee",
-      "Exercise",
-      "Reading",
-      "Steps",
-      "Calories",
-      "Meditation",
-      "Books",
-      "Movies",
-    ];
-    const randomName =
-      counterNames[Math.floor(Math.random() * counterNames.length)];
-    const randomColor =
-      COUNTER_COLORS[Math.floor(Math.random() * COUNTER_COLORS.length)];
-
+  const handleConfigSave = (config: CounterConfig) => {
     const newCounter: CounterData = {
       id: Date.now().toString(),
-      title: randomName,
-      count: 0,
-      backgroundColor: randomColor,
+      title: config.name,
+      count: config.value,
+      backgroundColor: config.color,
+      step: config.step,
+      hasGoal: config.hasGoal,
+      goal: config.goal,
+      hasReset: config.hasReset,
+      resetValue: config.resetValue,
+      resetFrequency: config.resetFrequency,
     };
 
     setCounters([...counters, newCounter]);
   };
 
+  const addNewCounter = () => {
+    setShowConfigModal(true);
+  };
+
   const incrementCounter = (id: string) => {
     setCounters(
-      counters.map((counter) =>
-        counter.id === id ? { ...counter, count: counter.count + 1 } : counter
-      )
+      counters.map((counter) => {
+        if (counter.id === id) {
+          const newCount = counter.count + counter.step;
+          return { ...counter, count: newCount };
+        }
+        return counter;
+      })
     );
   };
 
   const decrementCounter = (id: string) => {
     setCounters(
-      counters.map((counter) =>
-        counter.id === id
-          ? { ...counter, count: Math.max(0, counter.count - 1) }
-          : counter
-      )
+      counters.map((counter) => {
+        if (counter.id === id) {
+          const newCount = Math.max(0, counter.count - counter.step);
+          return { ...counter, count: newCount };
+        }
+        return counter;
+      })
     );
   };
 
@@ -135,6 +169,9 @@ export default function CountersScreen() {
             title={counter.title}
             count={counter.count}
             backgroundColor={counter.backgroundColor}
+            step={counter.step}
+            hasGoal={counter.hasGoal}
+            goal={counter.goal}
             onIncrement={() => incrementCounter(counter.id)}
             onDecrement={() => decrementCounter(counter.id)}
           />
@@ -148,6 +185,13 @@ export default function CountersScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Counter Configuration Modal */}
+      <CounterConfigModal
+        visible={showConfigModal}
+        onClose={() => setShowConfigModal(false)}
+        onSave={handleConfigSave}
+      />
     </SafeAreaView>
   );
 }

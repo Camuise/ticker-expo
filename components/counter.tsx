@@ -7,6 +7,9 @@ interface CounterProps {
   title: string;
   count: number;
   backgroundColor: string;
+  step: number;
+  hasGoal: boolean;
+  goal?: number;
   onIncrement: () => void;
   onDecrement: () => void;
 }
@@ -15,6 +18,9 @@ export default function Counter({
   title,
   count,
   backgroundColor,
+  step,
+  hasGoal,
+  goal,
   onIncrement,
   onDecrement,
 }: CounterProps) {
@@ -28,10 +34,37 @@ export default function Counter({
     : "rgba(255,255,255,0.2)";
   const buttonTextColor = textColor;
 
+  // Calculate progress if there's a goal
+  const progress = hasGoal && goal ? Math.min(count / goal, 1) : 0;
+  const isGoalReached = hasGoal && goal && count >= goal;
+
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.header}>
         <Text style={[styles.title, { color: textColor }]}>{title}</Text>
+        {hasGoal && goal && (
+          <View style={styles.goalContainer}>
+            <View
+              style={[
+                styles.progressBar,
+                { backgroundColor: "rgba(255,255,255,0.3)" },
+              ]}
+            >
+              <View
+                style={[
+                  styles.progressFill,
+                  {
+                    backgroundColor: isGoalReached ? "#4CAF50" : textColor,
+                    width: `${progress * 100}%`,
+                  },
+                ]}
+              />
+            </View>
+            <Text style={[styles.goalText, { color: textColor }]}>
+              {count} / {goal} {isGoalReached && "🎉"}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.counterContainer}>
@@ -42,7 +75,9 @@ export default function Counter({
             onDecrement();
           }}
         >
-          <Text style={[styles.buttonText, { color: buttonTextColor }]}>−</Text>
+          <Text style={[styles.buttonText, { color: buttonTextColor }]}>
+            −{step > 1 ? step : ""}
+          </Text>
         </TouchableOpacity>
 
         <View style={styles.countContainer}>
@@ -60,7 +95,9 @@ export default function Counter({
             onIncrement();
           }}
         >
-          <Text style={[styles.buttonText, { color: buttonTextColor }]}>+</Text>
+          <Text style={[styles.buttonText, { color: buttonTextColor }]}>
+            +{step > 1 ? step : ""}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -89,6 +126,26 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "600",
     textAlign: "center",
+    marginBottom: 8,
+  },
+  goalContainer: {
+    alignItems: "center",
+  },
+  progressBar: {
+    width: "100%",
+    height: 4,
+    borderRadius: 2,
+    marginBottom: 4,
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 2,
+  },
+  goalText: {
+    fontSize: 12,
+    textAlign: "center",
+    opacity: 0.9,
   },
   counterContainer: {
     flexDirection: "row",
