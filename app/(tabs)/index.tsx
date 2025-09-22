@@ -5,8 +5,9 @@ import CounterConfigModal, {
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { SimpleStorage } from "@/utils/storage";
 import { Link } from "expo-router";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
@@ -41,43 +42,131 @@ const COUNTER_COLORS = [
   "#007AFF", // Light Blue
 ];
 
+const STORAGE_KEY = "@counters_data";
+
 export default function CountersScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? "light"];
   const [showConfigModal, setShowConfigModal] = useState(false);
+  const [counters, setCounters] = useState<CounterData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const [counters, setCounters] = useState<CounterData[]>([
-    {
-      id: "1",
-      title: "Water",
-      count: 0,
-      backgroundColor: COUNTER_COLORS[0],
-      step: 1,
-      hasGoal: false,
-      hasReset: false,
-      resetFrequency: "never",
+  const processAutoResets = useCallback(
+    (counters: CounterData[]): CounterData[] => {
+      const now = new Date();
+
+      return counters.map((counter) => {
+        if (!counter.hasReset || counter.resetFrequency === "never") {
+          return counter;
+        }
+
+        const lastReset = counter.lastResetDate
+          ? new Date(counter.lastResetDate)
+          : new Date(0);
+        let shouldReset = false;
+
+        switch (counter.resetFrequency) {
+          case "daily":
+            shouldReset =
+              now.getDate() !== lastReset.getDate() ||
+              now.getMonth() !== lastReset.getMonth() ||
+              now.getFullYear() !== lastReset.getFullYear();
+            break;
+          case "weekly":
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay());
+            weekStart.setHours(0, 0, 0, 0);
+            shouldReset = lastReset < weekStart;
+            break;
+          case "monthly":
+            shouldReset =
+              now.getMonth() !== lastReset.getMonth() ||
+              now.getFullYear() !== lastReset.getFullYear();
+            break;
+        }
+
+        if (shouldReset) {
+          return {
+            ...counter,
+            count: counter.resetValue || 0,
+            lastResetDate: now,
+          };
+        }
+
+        return counter;
+      });
     },
-    {
-      id: "2",
-      title: "Caprisun",
-      count: 0,
-      backgroundColor: COUNTER_COLORS[1],
-      step: 1,
-      hasGoal: false,
-      hasReset: false,
-      resetFrequency: "never",
-    },
-    {
-      id: "3",
-      title: "Chips",
-      count: 0,
-      backgroundColor: COUNTER_COLORS[2],
-      step: 1,
-      hasGoal: false,
-      hasReset: false,
-      resetFrequency: "never",
-    },
-  ]);
+    []
+  );
+
+  const loadCounters = useCallback(async () => {
+    try {
+      const savedCounters = await SimpleStorage.getItem(STORAGE_KEY);
+      if (savedCounters) {
+        const parsedCounters: CounterData[] = JSON.parse(savedCounters);
+
+        // Process any auto-resets that should have happened
+        const processedCounters = processAutoResets(parsedCounters);
+        setCounters(processedCounters);
+      } else {
+        // Set default counters if no saved data
+        setCounters([
+          {
+            id: "1",
+            title: "Water",
+            count: 0,
+            backgroundColor: COUNTER_COLORS[0],
+            step: 1,
+            hasGoal: false,
+            hasReset: false,
+            resetFrequency: "never",
+          },
+          {
+            id: "2",
+            title: "Caprisun",
+            count: 0,
+            backgroundColor: COUNTER_COLORS[1],
+            step: 1,
+            hasGoal: false,
+            hasReset: false,
+            resetFrequency: "never",
+          },
+          {
+            id: "3",
+            title: "Chips",
+            count: 0,
+            backgroundColor: COUNTER_COLORS[2],
+            step: 1,
+            hasGoal: false,
+            hasReset: false,
+            resetFrequency: "never",
+          },
+        ]);
+      }
+    } catch (error) {
+      console.error("Failed to load counters:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [processAutoResets]);
+
+  const saveCounters = useCallback(async () => {
+    try {
+      await SimpleStorage.setItem(STORAGE_KEY, JSON.stringify(counters));
+    } catch (error) {
+      console.error("Failed to save counters:", error);
+    }
+  }, [counters]); // Load counters from storage on app start
+  useEffect(() => {
+    loadCounters();
+  }, [loadCounters]);
+
+  // Save counters whenever they change
+  useEffect(() => {
+    if (!isLoading) {
+      saveCounters();
+    }
+  }, [counters, isLoading, saveCounters]);
 
   const handleConfigSave = (config: CounterConfig) => {
     const newCounter: CounterData = {

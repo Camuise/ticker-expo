@@ -1,0 +1,34 @@
+{
+  "name": "numeric-text-transition",
+  "version": "1.0.0",
+  "description": "A React Native component for numeric text transitions with native iOS SwiftUI support",
+  "main": "src/NumericTextTransition.tsx",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf build"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "animation",
+    "numeric",
+    "transition",
+    "swiftui"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "peerDependencies": {
+    "expo": "*",
+    "expo-modules-core": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-reanimated": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "expo": {
+    "name": "numeric-text-transition",
+    "slug": "numeric-text-transition"
+  }
+}
