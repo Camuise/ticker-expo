@@ -9,6 +9,7 @@ import IOSNumericText, { FlipNumericText } from "@/components/ios-numeric-text";
 import PreciseIOSNumericText, {
   SmartDigitNumericText,
 } from "@/components/precise-ios-numeric-text";
+import NumericTextTransition from "@/numeric-text-transition/src/NumericTextTransition";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import React, { useState } from "react";
@@ -56,6 +57,18 @@ export default function AnimationDemoScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
       >
+        <DemoCard title="🆕 New NumericTextTransition (iOS Native + Fallback)">
+          <NumericTextTransition
+            value={counter}
+            textColor={colors.text}
+            fontSize={48}
+            fontWeight="bold"
+          />
+          <Text style={[styles.description, { color: colors.text }]}>
+            Cross-platform: Native iOS SwiftUI .contentTransition(.numericText()) + Reanimated fallback
+          </Text>
+        </DemoCard>
+
         <DemoCard title="✅ FIXED Precise (Position-Based)">
           <FixedPreciseNumericText
             value={counter}

@@ -2,6 +2,7 @@ import FixedPreciseNumericText, {
   StableDigitNumericText,
 } from "@/components/fixed-precise-numeric-text";
 import PreciseIOSNumericText from "@/components/precise-ios-numeric-text";
+import NumericTextTransition from "@/numeric-text-transition/src/NumericTextTransition";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import React, { useState } from "react";
@@ -32,6 +33,25 @@ export default function PrecisionTestScreen() {
       </View>
 
       <View style={styles.content}>
+        <View style={styles.testSection}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            🆕 NEW NumericTextTransition (Cross-Platform)
+          </Text>
+          <View
+            style={[
+              styles.numberDisplay,
+              { backgroundColor: colors.cardBackground },
+            ]}
+          >
+            <NumericTextTransition
+              value={counter}
+              textColor={colors.text}
+              fontSize={64}
+              fontWeight="bold"
+            />
+          </View>
+        </View>
+
         <View style={styles.testSection}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             ✅ FIXED (Proper position tracking)

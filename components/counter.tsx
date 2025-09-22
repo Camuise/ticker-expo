@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import FixedPreciseNumericText from "./fixed-precise-numeric-text";
+import NumericTextTransition from "../numeric-text-transition/src/NumericTextTransition";
 
 interface CounterProps {
   title: string;
@@ -81,10 +81,11 @@ export default function Counter({
         </TouchableOpacity>
 
         <View style={styles.countContainer}>
-          <FixedPreciseNumericText
+          <NumericTextTransition
             value={count}
-            style={{ color: textColor }}
+            textColor={textColor}
             fontSize={36}
+            fontWeight="bold"
           />
         </View>
 
