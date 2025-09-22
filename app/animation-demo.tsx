@@ -9,9 +9,9 @@ import IOSNumericText, { FlipNumericText } from "@/components/ios-numeric-text";
 import PreciseIOSNumericText, {
   SmartDigitNumericText,
 } from "@/components/precise-ios-numeric-text";
-import NumericTextTransition from "@/numeric-text-transition/src/NumericTextTransition";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import NumericTextTransition from "@/numeric-text-transition/src/NumericTextTransition";
 import React, { useState } from "react";
 import {
   SafeAreaView,
@@ -65,7 +65,8 @@ export default function AnimationDemoScreen() {
             fontWeight="bold"
           />
           <Text style={[styles.description, { color: colors.text }]}>
-            Cross-platform: Native iOS SwiftUI .contentTransition(.numericText()) + Reanimated fallback
+            Cross-platform: Native iOS SwiftUI
+            .contentTransition(.numericText()) + Reanimated fallback
           </Text>
         </DemoCard>
 

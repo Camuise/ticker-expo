@@ -2,9 +2,9 @@ import FixedPreciseNumericText, {
   StableDigitNumericText,
 } from "@/components/fixed-precise-numeric-text";
 import PreciseIOSNumericText from "@/components/precise-ios-numeric-text";
-import NumericTextTransition from "@/numeric-text-transition/src/NumericTextTransition";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import NumericTextTransition from "@/numeric-text-transition/src/NumericTextTransition";
 import React, { useState } from "react";
 import {
   SafeAreaView,
